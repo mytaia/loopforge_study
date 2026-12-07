@@ -52,6 +52,12 @@ function playTone(c: AudioContext, freq: number, startAt: number, durationMs: nu
   osc.stop(c.currentTime + startAt + durationMs / 1000 + 0.02)
 }
 
+/** m-5 修复：音效开关在用户手势内打开时预热（创建+resume）AudioContext，
+ *  避免结算音在 useEffect（非手势）中首次创建 ctx 被 iOS Safari 拒绝播放 */
+export function primeAudio(): void {
+  getCtx()
+}
+
 /** 落子：短促噪声敲击；胜利：上行琶音；失败：下行双音；平局：单音 */
 export function playSfx(kind: SfxKind, enabled: boolean): void {
   if (!enabled) return // 关开关全静音（FR-70/71）

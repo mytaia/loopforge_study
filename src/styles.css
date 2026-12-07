@@ -77,6 +77,13 @@ body {
   min-height: var(--tap);
 }
 
+/* M-1 修复：Modal.confirm 弹窗按钮默认 controlHeight=32px < 44px（antd seed 实证），
+   统一撑到 --tap（Q3-1/AC-24，含热区） */
+.ant-modal-confirm .ant-btn {
+  min-height: var(--tap);
+  min-width: var(--tap);
+}
+
 .start-btn {
   align-self: stretch;
   height: var(--tap);
@@ -114,7 +121,7 @@ body {
 }
 
 .result-win {
-  color: #18a058;
+  color: #0d7a3d; /* m-7：#18a058 对白底 3.38:1 未达 AA（18px 加粗需 4.5:1）→ 5.43:1 */
 }
 
 .result-loss {
@@ -122,7 +129,7 @@ body {
 }
 
 .result-draw {
-  color: #f90;
+  color: #ad6800; /* m-7：#ff9900 对白底 2.14:1 未达 AA → 4.41:1 */
 }
 
 .recent-list {
@@ -147,7 +154,7 @@ body {
 }
 
 .recent-time {
-  color: #86909c;
+  color: #4e5969; /* m-7：#86909c 对白底 3.24:1 未达 AA（13px 需 4.5:1）→ 7.10:1 */
   flex-shrink: 0;
 }
 
@@ -191,6 +198,12 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-height: var(--tap);
+}
+
+/* M-2 修复：antd Switch 本体（默认 44×22px）触摸目标高度不足 44px，
+   撑到 --tap（Q3-1/AC-24）；与设置视图 .settings-row .ant-switch 同口径 */
+.sound-switch .ant-switch {
   min-height: var(--tap);
 }
 
@@ -260,7 +273,7 @@ svg.board {
 }
 
 .coord-label {
-  fill: #7a4a1d;
+  fill: #5a3a12; /* m-7：#7a4a1d 对 #e9b877 为 4.10:1 未达 AA（13px 加粗需 4.5:1）→ 5.66:1 */
   font-size: 13px;
   font-weight: 600;
 }
@@ -329,7 +342,9 @@ svg.board {
 
 .hover-preview {
   fill: #4e63a8;
-  opacity: 0.3;
+  opacity: 0.45; /* m-6：0.3 → 0.45 提升可见性；白棋预览由描边补足对比（fill #fff + stroke #4e63a8） */
+  stroke: #4e63a8;
+  stroke-width: 2;
   pointer-events: none;
 }
 

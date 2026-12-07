@@ -66,7 +66,8 @@ export function Board({ board, myColor, lastMove, winningLine, disabled, onPlace
           </text>
         ))}
         {Array.from({ length: BOARD_SIZE }, (_, y) => (
-          <text key={`row-${y}`} x={10} y={pos(y) + 4} className="coord-label" textAnchor="end">
+          /* m-2 修复：x=10 时「15」（13px 约 14.4px 宽）左缘 ≈ -4.4px 被 viewBox 裁切 → x=16 留安全边距 */
+          <text key={`row-${y}`} x={16} y={pos(y) + 4} className="coord-label" textAnchor="end">
             {rowName(y)}
           </text>
         ))}

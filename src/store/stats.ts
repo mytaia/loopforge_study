@@ -1,6 +1,6 @@
 // store/stats.ts — gomoku.stats.v1 读写（容错，recent≤20 新在前，design §3.6 / requirement §5.4）
 
-import type { Difficulty, PlayerColor } from './settings'
+import { isDifficulty, isPlayerColor, type Difficulty, type PlayerColor } from './settings'
 
 export type Result = 'win' | 'loss' | 'draw'
 
@@ -77,7 +77,12 @@ export function loadStats(): Stats {
       ? parsed.recent
           .filter(
             (e): e is RecentEntry =>
-              e && typeof e.time === 'number' && isResult(e.result) && typeof e.moves === 'number',
+              e &&
+              typeof e.time === 'number' &&
+              isResult(e.result) &&
+              typeof e.moves === 'number' &&
+              isDifficulty(e.difficulty) && // m-3：difficulty/playerColor 校验，防坏数据渲染「undefined · 执undefined」
+              isPlayerColor(e.playerColor),
           )
           .slice(0, RECENT_MAX)
       : []

@@ -1,4 +1,6 @@
 // App.tsx — 视图切换与副作用编排（design §3.7 / §5.1/5.2）
+// 注意：useApp 必须在 AntApp 提供者的子组件内调用（antd AppContext 默认值为 {message:{}}，
+// 根组件自身外层无提供者时 message 为空对象 → message.info 抛 TypeError）。故拆出 AppInner。
 
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { App as AntApp, ConfigProvider, Modal, Spin } from 'antd'
@@ -11,11 +13,21 @@ import { StatsPanel } from './components/StatsPanel'
 import { reducer, initState } from './store/gameReducer'
 import { loadSettings, saveSettings, type Settings } from './store/settings'
 import { clearStats, loadStats, saveResult, type Stats } from './store/stats'
-import { playSfx } from './audio/sfx'
+import { playSfx, primeAudio } from './audio/sfx'
 import { requestAiMove, setAiResponseHandler, terminateAiWorker } from './ai/workerManager'
 import type { AiRequest } from './ai/worker'
 
 export default function App() {
+  return (
+    <ConfigProvider locale={zhCN}>
+      <AntApp>
+        <AppInner />
+      </AntApp>
+    </ConfigProvider>
+  )
+}
+
+function AppInner() {
   const [state, dispatch] = useReducer(reducer, undefined, initState)
   const { message } = AntApp.useApp()
   const [settings, setSettings] = useState<Settings>(() => loadSettings())
@@ -113,6 +125,7 @@ export default function App() {
     const next = { ...settings, ...patch }
     setSettings(next)
     saveSettings(next) // FR-03：即时写入 localStorage
+    if (patch.soundEnabled && !settings.soundEnabled) primeAudio() // m-5：手势内预热 AudioContext
   }
 
   const handleClearStats = () => {
@@ -123,10 +136,8 @@ export default function App() {
   const boardDisabled = !(state.phase === 'PLAYING' && state.turn === 'player')
 
   return (
-    <ConfigProvider locale={zhCN}>
-      <AntApp>
-        <div className="app">
-          {state.view === 'settings' ? (
+    <div className="app">
+      {state.view === 'settings' ? (
             <SettingsView
               settings={settings}
               stats={stats}
@@ -179,8 +190,6 @@ export default function App() {
             onPlayAgain={handlePlayAgain}
             onBackToSettings={handleBackToSettings}
           />
-        </div>
-      </AntApp>
-    </ConfigProvider>
+    </div>
   )
 }

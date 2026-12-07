@@ -25,11 +25,11 @@ function getStorage(): Storage | null {
   }
 }
 
-function isDifficulty(v: unknown): v is Difficulty {
+export function isDifficulty(v: unknown): v is Difficulty {
   return v === 'easy' || v === 'medium' || v === 'hard'
 }
 
-function isPlayerColor(v: unknown): v is PlayerColor {
+export function isPlayerColor(v: unknown): v is PlayerColor {
   return v === 'black' || v === 'white'
 }
 
