@@ -158,14 +158,9 @@ function AppInner() {
                 onExit={handleExit}
                 onToggleSound={() => handleChangeSettings({ soundEnabled: !settings.soundEnabled })}
               />
-              {state.phase === 'AI_THINKING' && (
-                <div className="thinking-indicator" role="status" aria-live="polite">
-                  <Spin size="small" />
-                  <span>AI 思考中…</span>
-                </div>
-              )}
               <div className="game-body">
                 <div className="game-main">
+                  <div className="board-stage">
                   <Board
                     board={state.board}
                     myColor={settings.playerColor === 'black' ? 1 : 2}
@@ -174,6 +169,13 @@ function AppInner() {
                     disabled={boardDisabled}
                     onPlace={handlePlace}
                   />
+                  {state.phase === 'AI_THINKING' && (
+                    <div className="thinking-indicator" role="status" aria-live="polite">
+                      <Spin size="small" />
+                      <span>AI 思考中…</span>
+                    </div>
+                  )}
+                  </div>
                 </div>
                 <aside className="game-side">
                   <StatsPanel stats={stats} />
